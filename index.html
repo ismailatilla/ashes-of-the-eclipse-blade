@@ -265,20 +265,23 @@ function attachInput(){
  function bind(id,down,up){
   var el=document.getElementById(id);if(!el)return;
   var ids={};
+  function rel(e){if(ids[e.pointerId]){delete ids[e.pointerId];var n=0;for(var k2 in ids)n++;if(!n){el.classList.remove('on');if(up)up();}}}
   el.addEventListener('pointerdown',function(e){
    e.preventDefault();auResume();ids[e.pointerId]=1;
    try{el.setPointerCapture(e.pointerId);}catch(err){}
    el.classList.add('on');down();
   });
-  function rel(e){if(ids[e.pointerId]){delete ids[e.pointerId];var n=0;for(var k2 in ids)n++;if(!n){el.classList.remove('on');if(up)up();}}}
   el.addEventListener('pointerup',rel);
   el.addEventListener('pointercancel',rel);
+  document.addEventListener('pointerup',rel);
+  document.addEventListener('pointercancel',rel);
  }
  bind('bJ',function(){IN.jump=1;IN.jumpP=1;},function(){IN.jump=0;});
  bind('bA',function(){IN.atkP=1;});
  bind('bD',function(){IN.dashP=1;});
  bind('bC',function(){IN.cresP=1;});
- /* virtual joystick: analog left/right + up for crescent */
+ /* virtual joystick: analog left/right + up for crescent.
+    Moves/ups are tracked on document so dragging outside the base still works. */
  (function(){
   var joy=document.getElementById('joy'),nub=document.getElementById('joyNub');
   if(!joy)return;
@@ -307,20 +310,24 @@ function attachInput(){
    applyJoy(e.clientX-jc.x,e.clientY-jc.y);
    setNub(e.clientX-jc.x,e.clientY-jc.y);
   });
-  joy.addEventListener('pointermove',function(e){
+  function joyMove(e){
    if(e.pointerId!==jid)return;
    e.preventDefault();
    applyJoy(e.clientX-jc.x,e.clientY-jc.y);
    setNub(e.clientX-jc.x,e.clientY-jc.y);
-  });
+  }
   function joyRel(e){
    if(e.pointerId!==jid)return;
    jid=null;IN.jax=0;IN.left=0;IN.right=0;IN.up=0;IN.down=0;
    joy.classList.remove('on');
    nub.style.transform='translate(-50%,-50%)';
   }
+  joy.addEventListener('pointermove',joyMove);
+  document.addEventListener('pointermove',joyMove);
   joy.addEventListener('pointerup',joyRel);
   joy.addEventListener('pointercancel',joyRel);
+  document.addEventListener('pointerup',joyRel);
+  document.addEventListener('pointercancel',joyRel);
  })();
  function tap(e){if(e)e.preventDefault();auResume();if(UI)UI.tap();}
  document.getElementById('title').addEventListener('pointerdown',tap);
