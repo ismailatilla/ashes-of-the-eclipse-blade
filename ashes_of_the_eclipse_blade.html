@@ -384,28 +384,36 @@ function flipOf(c){
  return f;
 }
 function pairOf(c){return [c,flipOf(c)];}
-/* ---------- KAEL (player) : 20x24 frames, sword drawn procedurally ---------- */
+/* ---------- KAEL (player) : 20x24 frames, whip weapon ---------- */
 var SPR={};
-var KAOL_SWORD='#cfd8e8', KAOL_EDGE='#f4f8ff', KAOL_GUARD='#c9a227', KAOL_GRIP='#5a4632', KAOL_POMMEL='#8a6a3a';
-/* draw a proper sword: grip -> pommel, crossguard, tapered blade with bright edge */
-function swordH(g,hx,hy,ang,len){
+var WHIP='#8a5a3a', WHIP_DK='#5a3a26', WHIP_TIP='#d9b08a', WHIP_HANDLE='#3a2a1e', WHIP_GLOW='#ffd9a0';
+/* draw a coiled whip at the hip / in hand (resting state) */
+function whipRest(g,hx,hy){
+ /* handle grip */
+ R(g,hx-1,hy-1,2,3,WHIP_HANDLE);
+ /* coiled lash hanging down */
+ P(g,hx,hy+2,WHIP_DK);P(g,hx-1,hy+3,WHIP);P(g,hx,hy+4,WHIP_DK);
+ P(g,hx+1,hy+5,WHIP);P(g,hx,hy+6,WHIP_DK);P(g,hx-1,hy+7,WHIP);
+ P(g,hx,hy+8,WHIP_TIP);
+}
+/* draw a whip lash arcing from hand toward an angle (for attack frames) */
+function whipLash(g,hx,hy,ang,len){
  var dx=Math.cos(ang),dy=Math.sin(ang);
  var px=-dy,py=dx;
- /* grip */
- for(var i=-3;i<=0;i++){P(g,Math.round(hx+dx*i),Math.round(hy+dy*i),KAOL_GRIP);}
- /* pommel */
- P(g,Math.round(hx+dx*-4),Math.round(hy+dy*-4),KAOL_POMMEL);
- /* crossguard: perpendicular bar at hand */
- for(var j=-2;j<=2;j++){P(g,Math.round(hx+dx*1+px*j),Math.round(hy+dy*1+py*j),KAOL_GUARD);}
- /* blade: tapered, bright edge on one side */
- for(var t=2;t<=len;t++){
-  var bx=Math.round(hx+dx*t),by=Math.round(hy+dy*t);
-  P(g,bx,by,KAOL_SWORD);
-  var w=t>len-3?1:2;
-  for(var k=1;k<=w;k++)P(g,Math.round(hx+dx*t+px*k),Math.round(hy+dy*t+py*k),KAOL_EDGE);
+ /* handle */
+ R(g,hx-1,hy-1,2,2,WHIP_HANDLE);
+ /* tapering lash with a slight curve */
+ for(var t=1;t<=len;t++){
+  var f=t/len;
+  var sag=Math.sin(f*3.14)*2.2; /* gentle droop along the lash */
+  var bx=Math.round(hx+dx*t+px*sag),by=Math.round(hy+dy*t+py*sag);
+  var col=t>len-2?WHIP_TIP:(t%3===0?WHIP_DK:WHIP);
+  P(g,bx,by,col);
+  if(t>2&&t<len-1)P(g,Math.round(hx+dx*t+px*(sag+1)),Math.round(hy+dy*t+py*(sag+1)),WHIP_DK);
  }
- /* tip */
- P(g,Math.round(hx+dx*(len+1)),Math.round(hy+dy*(len+1)),KAOL_EDGE);
+ /* bright tip flick */
+ var tx=Math.round(hx+dx*(len+1)),ty=Math.round(hy+dy*(len+1));
+ P(g,tx,ty,WHIP_TIP);P(g,Math.round(hx+dx*len+px),Math.round(hy+dy*len+py),WHIP_GLOW);
 }
 function buildKael(){
  var OL='#0c0e18';
@@ -427,51 +435,52 @@ function buildKael(){
  }
  function capeStream(g){R(g,3,9,2,6,'K');P(g,2,8,'c');P(g,1,9,'c');}
  var K={};
- /* idle: sword held down at side, tip near ground */
- K.idle=[spr(20,24,function(g){hood(g,0);torso(g,0);armDown(g,0);legsStand(g);swordH(g,13,13,1.35,8);},OL),
-         spr(20,24,function(g){hood(g,1);torso(g,1);armDown(g,1);legsStand(g);swordH(g,13,14,1.35,8);},OL)];
+ /* idle: whip coiled at the hip */
+ K.idle=[spr(20,24,function(g){hood(g,0);torso(g,0);armDown(g,0);legsStand(g);whipRest(g,13,13);},OL),
+         spr(20,24,function(g){hood(g,1);torso(g,1);armDown(g,1);legsStand(g);whipRest(g,13,14);},OL)];
  K.run=[];
  for(var i=0;i<4;i++){(function(ph){
-  K.run.push(spr(20,24,function(g){hood(g,0);torso(g,0);capeStream(g);armDown(g,0);legsRun(g,ph);swordH(g,13,13,1.15,7);},OL));
+  K.run.push(spr(20,24,function(g){hood(g,0);torso(g,0);capeStream(g);armDown(g,0);legsRun(g,ph);whipRest(g,13,13);},OL));
  })(i);}
- /* jump: sword held low-forward, tip ahead of the body */
-  K.jump=spr(20,24,function(g){hood(g,0);torso(g,0);R(g,4,6,2,8,'K');R(g,7,14,2,4,'K');R(g,6,18,3,2,'t');R(g,10,15,2,4,'K');R(g,10,19,3,2,'t');R(g,11,8,2,5,'k');R(g,13,8,1,2,'s');swordH(g,13,9,0.5,8);},OL);
- /* djump: sword held up-right, small wind arc */
+ /* jump: whip trailing behind */
+  K.jump=spr(20,24,function(g){hood(g,0);torso(g,0);R(g,4,6,2,8,'K');R(g,7,14,2,4,'K');R(g,6,18,3,2,'t');R(g,10,15,2,4,'K');R(g,10,19,3,2,'t');R(g,11,8,2,5,'k');R(g,13,8,1,2,'s');whipLash(g,13,9,2.6,7);},OL);
+ /* djump: whip cracked upward */
  K.djump=spr(20,24,function(g){
   R(g,6,2,6,2,'k');R(g,5,3,1,5,'k');R(g,12,3,1,4,'k');R(g,7,4,5,4,'s');R(g,7,4,5,1,'K');TG(g,10,6,'e');
   R(g,6,8,6,6,'k');R(g,6,8,6,1,'c');R(g,6,12,6,1,'h');
   R(g,8,14,2,4,'K');R(g,10,14,2,4,'K');R(g,7,18,3,2,'t');R(g,10,18,3,2,'t');
-  R(g,11,7,2,4,'k');R(g,12,6,2,2,'s');swordH(g,13,7,-1.1,8);
+  R(g,11,7,2,4,'k');R(g,12,6,2,2,'s');whipLash(g,13,7,-1.1,8);
   ARC(g,8,10,7,2.2,4.0,'B');
  },OL);
- /* dash: blade trails horizontally behind, gripped */
+ /* dash: whip streaming straight behind */
  K.dash=spr(20,24,function(g){
   R(g,3,8,3,8,'K');R(g,2,9,1,6,'K');
   R(g,7,2,6,2,'k');R(g,6,3,1,5,'k');R(g,13,3,1,4,'k');R(g,8,4,5,4,'s');R(g,8,4,5,1,'K');TG(g,11,6,'e');
   R(g,7,8,6,6,'k');R(g,7,8,6,1,'c');R(g,11,9,2,5,'K');R(g,7,12,6,1,'h');
   R(g,10,14,2,5,'K');R(g,11,19,3,2,'t');R(g,5,14,2,6,'K');R(g,4,20,3,2,'t');
-  R(g,10,10,2,3,'k');R(g,11,12,2,2,'s');swordH(g,12,13,3.0,9);
+  R(g,10,10,2,3,'k');R(g,11,12,2,2,'s');whipLash(g,12,13,3.05,9);
   P(g,2,12,'B');P(g,1,14,'B');P(g,3,15,'B');
  },OL);
- /* attacks: one continuous overhead chop — raised behind -> mid -> ground slam.
-    Blade angles rotate monotonically (canvas coords: -2.4 -> -1.4 -> 0.9 rad). */
+ /* attacks: whip crack — wound back -> mid lash -> full extended snap.
+    The rendered angle is a representative pose; the live game draws the
+    directional lash overlay toward the joystick aim (see drawPlayer). */
   K.atk=[
-   /* hit 1: blade wound up high behind the head, sweep arc beginning overhead */
-   spr(20,24,function(g){hood(g,0);torso(g,0);ARC(g,11,9,9,-2.6,-1.2,'B');ARC(g,11,9,8,-2.5,-1.3,'x');R(g,10,7,2,4,'k');R(g,11,6,2,2,'s');swordH(g,12,7,-2.4,7);legsRun(g,1);},OL),
-   /* hit 2: blade sweeping down-forward at 45 degrees, trail following above */
-   spr(20,24,function(g){hood(g,0);torso(g,0);ARC(g,12,10,8,-1.9,-0.5,'B');ARC(g,12,10,7,-1.8,-0.6,'x');R(g,11,9,2,4,'k');R(g,12,11,2,2,'s');swordH(g,13,12,-1.4,7);legsRun(g,2);},OL),
-   /* hit 3: blade slammed down-forward into the ground, impact trail at the tip */
-   spr(20,24,function(g){hood(g,1);torso(g,1);R(g,11,10,2,4,'k');R(g,12,12,2,2,'s');swordH(g,13,13,0.9,8);ARC(g,14,17,6,-0.6,1.2,'B');ARC(g,14,17,5,-0.5,1.1,'x');P(g,19,20,'x');legsRun(g,3);R(g,5,21,3,3,'t');R(g,9,21,3,3,'t');},OL)
+   /* hit 1: whip wound up high behind the head */
+   spr(20,24,function(g){hood(g,0);torso(g,0);ARC(g,11,9,9,-2.6,-1.2,'B');ARC(g,11,9,8,-2.5,-1.3,'x');R(g,10,7,2,4,'k');R(g,11,6,2,2,'s');whipLash(g,12,7,-2.4,7);legsRun(g,1);},OL),
+   /* hit 2: whip sweeping down-forward */
+   spr(20,24,function(g){hood(g,0);torso(g,0);ARC(g,12,10,8,-1.9,-0.5,'B');ARC(g,12,10,7,-1.8,-0.6,'x');R(g,11,9,2,4,'k');R(g,12,11,2,2,'s');whipLash(g,13,12,-1.4,7);legsRun(g,2);},OL),
+   /* hit 3: whip snapped fully forward, crack at the tip */
+   spr(20,24,function(g){hood(g,1);torso(g,1);R(g,11,10,2,4,'k');R(g,12,12,2,2,'s');whipLash(g,13,13,0.1,9);ARC(g,15,13,6,-0.7,0.9,'B');ARC(g,15,13,5,-0.6,0.8,'x');P(g,19,13,'x');legsRun(g,3);R(g,5,21,3,3,'t');R(g,9,21,3,3,'t');},OL)
   ];
- /* up slash: blade vertical overhead, crescent above */
+ /* up crack: whip lashed straight overhead */
  K.up=[
-  spr(20,24,function(g){hood(g,0);torso(g,0);R(g,11,7,2,5,'k');R(g,11,5,2,2,'s');ARC(g,10,6,9,3.6,5.8,'B');ARC(g,10,6,8,3.7,5.7,'x');swordH(g,12,6,-1.57,7);R(g,7,14,2,5,'K');R(g,6,19,3,2,'t');R(g,10,15,2,4,'K');R(g,10,19,3,2,'t');},OL),
-  spr(20,24,function(g){hood(g,0);torso(g,0);R(g,11,6,2,5,'k');R(g,11,4,2,2,'s');ARC(g,10,4,9,3.7,5.7,'B');swordH(g,12,5,-1.57,7);R(g,7,14,2,6,'K');R(g,6,20,3,2,'t');R(g,10,14,2,6,'K');R(g,10,20,3,2,'t');},OL)
+  spr(20,24,function(g){hood(g,0);torso(g,0);R(g,11,7,2,5,'k');R(g,11,5,2,2,'s');ARC(g,10,6,9,3.6,5.8,'B');ARC(g,10,6,8,3.7,5.7,'x');whipLash(g,12,6,-1.57,8);R(g,7,14,2,5,'K');R(g,6,19,3,2,'t');R(g,10,15,2,4,'K');R(g,10,19,3,2,'t');},OL),
+  spr(20,24,function(g){hood(g,0);torso(g,0);R(g,11,6,2,5,'k');R(g,11,4,2,2,'s');ARC(g,10,4,9,3.7,5.7,'B');whipLash(g,12,5,-1.57,8);R(g,7,14,2,6,'K');R(g,6,20,3,2,'t');R(g,10,14,2,6,'K');R(g,10,20,3,2,'t');},OL)
  ];
  K.hurt=spr(20,24,function(g){
   R(g,5,2,6,2,'k');R(g,4,3,1,5,'k');R(g,11,3,1,4,'k');R(g,6,4,5,4,'s');R(g,6,4,5,1,'K');TG(g,9,6,'e');
   R(g,5,8,6,6,'k');R(g,5,8,6,1,'c');R(g,5,12,6,1,'h');R(g,3,9,2,6,'K');
-  R(g,10,8,2,4,'k');P(g,12,9,'s');swordH(g,12,10,2.4,7);
+  R(g,10,8,2,4,'k');P(g,12,9,'s');whipLash(g,12,10,2.4,7);
   R(g,6,14,2,6,'K');R(g,5,20,3,2,'t');R(g,9,14,2,7,'K');R(g,9,21,3,2,'t');
  },OL);
  K.dead=[
@@ -479,13 +488,13 @@ function buildKael(){
    R(g,6,6,6,2,'k');R(g,5,7,1,5,'k');R(g,12,7,1,4,'k');R(g,7,8,5,4,'s');R(g,7,8,5,1,'K');TG(g,10,10,'e');
    R(g,6,12,6,5,'k');R(g,6,12,6,1,'c');R(g,4,13,2,5,'K');
    R(g,7,17,2,4,'K');R(g,10,17,2,4,'K');R(g,6,21,3,2,'t');R(g,10,21,3,2,'t');
-   swordH(g,13,16,0.5,8);
+   whipLash(g,13,16,0.5,8);
   },OL),
   spr(20,24,function(g){
    R(g,3,17,6,4,'k');R(g,2,18,5,3,'s');R(g,2,18,5,1,'K');TG(g,4,19,'e');
    R(g,9,18,7,4,'k');R(g,9,18,7,1,'c');R(g,12,20,5,3,'K');
    R(g,1,21,3,2,'t');R(g,15,21,3,2,'t');
-   swordH(g,15,19,-0.2,8);
+   whipLash(g,15,19,-0.2,8);
   },OL)
  ];
  SPR.kael=K;
@@ -883,7 +892,7 @@ function loadChapter(i){
   g.fillStyle=gr;g.fillRect(0,0,16,270);G.skyC[i]=c;}
  if(!G.bg[i])G.bg[i]=buildBG(i);
  G.player={x:L.start[0],y:L.start[1]-18,w:12,h:18,vx:0,vy:0,facing:1,grounded:false,coyote:0,jbuf:0,
-  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,djBoostT:0,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkHit:null,
+  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,djBoostT:0,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkHit:null,atkAim:0,
   upAtk:0,hp:MAXHP,inv:0,hurtT:0,dead:false,anim:0,animT:0,frame:0,landT:0};
  G.cam.x=clamp(G.player.x-CW/2,0,L.W-CW);G.cam.y=clamp(G.player.y-CH/2,0,Math.max(0,L.H-CH));
  AMB.start(i);
@@ -891,7 +900,7 @@ function loadChapter(i){
 function respawn(){
  var L=G.lvl,p=G.player;
  p.x=G.checkpoint.x;p.y=G.checkpoint.y-p.h;p.vx=0;p.vy=0;p.hp=MAXHP;p.inv=1.2;p.dead=false;p.hurtT=0;
- p.dashT=0;p.dashCd=0;p.atkT=0;p.upAtk=0;p.usedDouble=false;p.canDash=true;p.cutOk=false;p.atkBuf=0;p.atkQueued=false;
+ p.dashT=0;p.dashCd=0;p.atkT=0;p.upAtk=0;p.usedDouble=false;p.canDash=true;p.cutOk=false;p.atkBuf=0;p.atkQueued=false;p.atkAim=0;
  for(var s=0;s<L.spawns.length;s++){var sp=L.spawns[s];G.enemies[s]=makeEnemy(sp[0],sp[1],sp[2]);}
  G.projectiles=[];G.pickups=[];G.particles=[];G.floats=[];G.afters=[];
  if(G.boss){G.boss=null;G.bossTriggered=false;G.bossIntroDone=false;}
@@ -1002,12 +1011,12 @@ function updPlayer(dt){
  }
  if(IN.atkP>0){IN.atkP=0;
   if(p.atkT<=0){
-   if(G.unlocked.air&&IN.up){p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.vy=Math.min(p.vy,-60);SFX.play('swing');}
+   if(G.unlocked.air&&IN.up){p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();p.vy=Math.min(p.vy,-60);SFX.play('swing');}
    else startAttack(0);
   }else if(p.atkStep<2&&!p.upAtk){p.atkQueued=true;p.atkBuf=ATK_BUFFER;}
  }
  if(IN.cresP>0){IN.cresP=0;
-  if(G.unlocked.air&&p.atkT<=0){p.upAtk=1;p.atkT=0.34;p.atkHit=null;SFX.play('swing');}
+  if(G.unlocked.air&&p.atkT<=0){p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();SFX.play('swing');}
  }
  moveBody(p,dt,p.dashT>0);
  /* hazards */
@@ -1059,13 +1068,38 @@ function updPlayer(dt){
 }
 function startAttack(step){
  var p=G.player;p.atkStep=step;p.atkT=ATK_TOTAL;p.atkHit=null;p.atkQueued=false;p.atkBuf=0;
+ /* capture the whip aim direction from the joystick (or facing if neutral) */
+ p.atkAim=whipAimAngle();
  if(step===2&&p.grounded)p.vx+=p.facing*40;
  SFX.play('swing');
 }
+/* whip aim: joystick vector if present, else the direction the player faces.
+   Returns an angle in canvas radians (0 = right, PI/2 = down). */
+function whipAimAngle(){
+ var p=G.player;
+ var jx=(typeof IN.jax==='number')?IN.jax:0;
+ var ky=(IN.up?-1:0)+(IN.down?1:0);
+ if(jx!==0||ky!==0){
+  var a=Math.atan2(ky,jx);
+  /* keep the whip from pointing straight back along the body awkwardly,
+     but allow full 360 aim */
+  return a;
+ }
+ return p.facing>0?0:Math.PI;
+}
 function atkRect(){
  var p=G.player,step=p.atkStep,c=COMBO[step];
- var rx=p.facing>0?p.x+p.w:p.x-c.reach-2;
- return {x:rx,y:p.y-3,w:c.reach+2,h:p.h+6};
+ /* whip lash hitbox: a thick segment extending from the hand along the aim angle.
+    Built as an AABB that covers the lash span so collision stays simple. */
+ var ang=(typeof p.atkAim==='number')?p.atkAim:(p.facing>0?0:Math.PI);
+ var hx=p.x+p.w/2, hy=p.y+p.h/2;
+ var len=c.reach+6;
+ var ex=hx+Math.cos(ang)*len, ey=hy+Math.sin(ang)*len;
+ var x0=Math.min(hx,ex),y0=Math.min(hy,ey);
+ var x1=Math.max(hx,ex),y1=Math.max(hy,ey);
+ /* thicken the lash so it has some width perpendicular to its direction */
+ var thick=7;
+ return {x:x0-thick,y:y0-thick,w:(x1-x0)+thick*2,h:(y1-y0)+thick*2};
 }
 function doAtkHit(){
  var p=G.player,r=atkRect(),step=p.atkStep,c=COMBO[step];
@@ -1089,7 +1123,12 @@ function doAtkHit(){
 }
 function doUpHit(){
  var p=G.player;
- var r={x:p.x-7,y:p.y-28,w:p.w+14,h:30},i;
+ /* up-crack: lash extends along the aim angle (typically upward) */
+ var ang=(typeof p.atkAim==='number')?p.atkAim:-Math.PI/2;
+ var hx=p.x+p.w/2, hy=p.y+p.h/2;
+ var len=34;
+ var ex=hx+Math.cos(ang)*len, ey=hy+Math.sin(ang)*len;
+ var r={x:Math.min(hx,ex)-7,y:Math.min(hy,ey)-7,w:Math.abs(ex-hx)+14,h:Math.abs(ey-hy)+14},i;
  var hitSomething=false;
  for(i=0;i<G.enemies.length;i++){var e=G.enemies[i];
   if(e.dead||!aabb(r,e))continue;
@@ -1635,6 +1674,62 @@ function drawPlayer(){
   ctx.drawImage(flipOf(K.dash),Math.round(af.x-4),Math.round(af.y+p.h-24));
   ctx.globalAlpha=1;}
  ctx.drawImage(p.facing>0?img:flipOf(img),dx,dy);
+ /* live directional whip lash during an attack */
+ if(p.atkT>0&&(p.atkStep>=0||p.upAtk>0))drawWhipLash(p);
+}
+/* animated whip lash drawn in world space toward the captured aim angle */
+function drawWhipLash(p){
+ var ang=(typeof p.atkAim==='number')?p.atkAim:(p.facing>0?0:Math.PI);
+ var prog=1-(p.atkT/ATK_TOTAL); /* 0 -> 1 across the swing */
+ var hx=p.x+p.w/2, hy=p.y+p.h/2;
+ var maxLen=(p.upAtk>0)?34:(COMBO[p.atkStep].reach+6);
+ /* the lash extends quickly then holds: ease-out on length */
+ var ext=Math.min(1,prog*2.2);
+ var len=maxLen*ext;
+ var segs=14;
+ var dx=Math.cos(ang),dy=Math.sin(ang);
+ var px=-dy,py=dx;
+ /* the lash curves: it leads with the tip and trails behind, like a real crack.
+    curvature peaks mid-swing and relaxes at full extension. */
+ var curveAmt=Math.sin(Math.min(1,prog*1.4)*Math.PI)*0.55;
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ var prevX=hx,prevY=hy;
+ for(var s=1;s<=segs;s++){
+  var f=s/segs;
+  if(f>ext)break;
+  /* along-axis distance + perpendicular curve offset (whip droop/arc) */
+  var along=len*f;
+  var perp=Math.sin(f*Math.PI)*curveAmt*len*0.35;
+  var cx=hx+dx*along+px*perp;
+  var cy=hy+dy*along+py*perp;
+  /* taper: thick at the hand, thin at the tip */
+  var wdt=Math.max(0.8,3.0*(1-f*0.85));
+  ctx.strokeStyle=(s%2===0)?'#8a5a3a':'#5a3a26';
+  ctx.lineWidth=wdt;
+  ctx.beginPath();ctx.moveTo(prevX,prevY);ctx.lineTo(cx,cy);ctx.stroke();
+  prevX=cx;prevY=cy;
+ }
+ /* bright crack tip + snap flash at full extension */
+ if(ext>0.8){
+  var f=ext;
+  var along=len*f;
+  var perp=Math.sin(f*Math.PI)*curveAmt*len*0.35;
+  var tx=hx+dx*along+px*perp, ty=hy+dy*along+py*perp;
+  ctx.fillStyle='#ffd9a0';
+  ctx.fillRect(tx-1.5,ty-1.5,3,3);
+  ctx.globalAlpha=0.6;ctx.fillStyle='#fff';
+  ctx.fillRect(tx-1,ty-1,2,2);ctx.globalAlpha=1;
+  /* snap sparks */
+  if(prog>0.5){
+   ctx.globalAlpha=0.5;ctx.fillStyle='#ffd9a0';
+   ctx.fillRect(tx+dx*2-1,ty+dy*2-1,2,2);
+   ctx.fillRect(tx-px*2-1,ty-py*2-1,1.5,1.5);
+   ctx.fillRect(tx+px*2-1,ty+py*2-1,1.5,1.5);
+   ctx.globalAlpha=1;
+  }
+ }
+ ctx.lineCap='butt';ctx.lineJoin='miter';
 }
 function drawEnemy(e){
  var E=SPR.enemies,img;
