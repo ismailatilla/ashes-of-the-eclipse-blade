@@ -87,7 +87,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
 /* ================= CONSTANTS ================= */
 var CW=480, CH=270;
 var GRAV=1350, MAXFALL=430;
-var PSPD=118, PSPD_MAX=165, PACC=1100, PFRIC=1500, PAIR=820;
+var PSPD=118, PSPD_MAX=165, PSPD_MIN=55, PACC=1100, PFRIC=1500, PAIR=820;
+var JOY_DZ=0.12;
 var JUMPV=372, DJV=340, JCUT=0.5, COYOTE=0.09, JBUF=0.13;
 var DJ_BOOST=1.35, DJ_BOOST_MAX=175, DJ_BOOST_T=0.5;
 var DASHSPD=330, DASHT=0.16, DASHCD=0.45;
@@ -283,7 +284,8 @@ function attachInput(){
   }
   function applyJoy(dx,dy){
    var nx=dx/JR,ny=dy/JR;
-   IN.jax=Math.abs(nx)<0.2?0:Math.max(-1,Math.min(1,nx));
+   var m=Math.abs(nx);
+   IN.jax=(m<JOY_DZ)?0:Math.max(-1,Math.min(1,nx));
    IN.left=0;IN.right=0;
    IN.up=ny<-0.55?1:0;
    IN.down=ny>0.55?1:0;
@@ -927,13 +929,12 @@ function updPlayer(dt){
  if(p.dashCd>0)p.dashCd-=dt;
  if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)G.combo=0;}
  var dir=(IN.right?1:0)-(IN.left?1:0);
- /* analog axis from joystick: tilt magnitude scales target speed; full deflection -> PSPD_MAX.
-    Slight ease-in curve so mid-tilt feels responsive and max-tilt feels like a reward. */
+ /* analog axis from joystick: continuous speed from PSPD_MIN (slow walk) to PSPD_MAX (sprint).
+    Linear mapping across the full tilt range for fine-grained control. */
  var joyAxis=(typeof IN.jax==='number')?IN.jax:0;
  var analog=dir===0&&joyAxis!==0;
  var tilt=Math.min(1,Math.abs(joyAxis));
- var curve=tilt*tilt*(3-2*tilt); /* smoothstep */
- var spdMul=analog?(PSPD+(PSPD_MAX-PSPD)*curve)/PSPD:1;
+ var targetSpeed=analog?(PSPD_MIN+(PSPD_MAX-PSPD_MIN)*tilt):PSPD;
  if(analog)dir=joyAxis>0?1:-1;
  if(p.dashT>0){
   p.dashT-=dt;p.vx=p.dashDir*DASHSPD;p.vy=0;p.inv=Math.max(p.inv,0.02);
@@ -942,9 +943,8 @@ function updPlayer(dt){
  }else{
   if(p.djBoostT>0)p.djBoostT-=dt;
   if(dir!==0){
-   var airTarget=(p.djBoostT>0)?Math.min(PSPD*DJ_BOOST,DJ_BOOST_MAX):PSPD;
-   var target=dir*airTarget*(analog?spdMul:1);
-   p.vx=approach(p.vx,target,(p.grounded?PACC:PAIR)*dt);p.facing=dir;
+   var airTarget=(p.djBoostT>0)?Math.min(PSPD*DJ_BOOST,DJ_BOOST_MAX):targetSpeed;
+   p.vx=approach(p.vx,dir*airTarget,(p.grounded?PACC:PAIR)*dt);p.facing=dir;
   }
   else p.vx=approach(p.vx,0,(p.grounded?PFRIC:PAIR*0.4)*dt);
   p.vy+=GRAV*dt;if(p.vy>MAXFALL)p.vy=MAXFALL;
