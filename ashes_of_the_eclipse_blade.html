@@ -100,7 +100,7 @@ var DJ_BOOST=1.35, DJ_BOOST_MAX=175, DJ_BOOST_T=0.5;
 var DASHSPD=330, DASHT=0.16, DASHCD=0.45;
 var MAXHP=5;
 var COMBO=[{dmg:6,reach:34,kb:70},{dmg:7,reach:36,kb:90},{dmg:9,reach:42,kb:150,heavy:1}];
-var ATK_STARTUP=0, ATK_ACTIVE=0.09, ATK_REC=0.13, ATK_TOTAL=ATK_STARTUP+ATK_ACTIVE+ATK_REC;
+var ATK_STARTUP=0, ATK_ACTIVE=0.22, ATK_REC=0.10, ATK_TOTAL=ATK_STARTUP+ATK_ACTIVE+ATK_REC;
 var ATK_BUFFER=0.55;
 /* ================= UTILS ================= */
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
@@ -1069,13 +1069,17 @@ function atkRect(){
 }
 function doAtkHit(){
  var p=G.player,r=atkRect(),step=p.atkStep,c=COMBO[step];
- p.atkHit={ids:{}};
+ var hitSomething=false;
  var i;
  for(i=0;i<G.enemies.length;i++){var e=G.enemies[i];
   if(e.dead||!aabb(r,e))continue;
   hitEnemy(e,c.dmg,p.facing,c.heavy,c.kb);
+  hitSomething=true;
  }
- if(G.boss&&!G.boss.dead&&aabb(r,G.boss))hitBoss(G.boss,c.dmg,p.facing,c.heavy);
+ if(G.boss&&!G.boss.dead&&aabb(r,G.boss)){hitBoss(G.boss,c.dmg,p.facing,c.heavy);hitSomething=true;}
+ /* only lock out re-checks once something actually connected; otherwise the
+    hitbox keeps testing every frame of the active window */
+ if(hitSomething)p.atkHit={ids:{}};
  if(step===2&&G.unlocked.dash){
   SFX.play('heavy');G.shake=Math.max(G.shake,4);G.hitstop=Math.max(G.hitstop,0.05);
   var sx=p.facing>0?p.x+p.w:p.x-6;
@@ -1084,13 +1088,16 @@ function doAtkHit(){
  }
 }
 function doUpHit(){
- var p=G.player;p.atkHit={ids:{}};
+ var p=G.player;
  var r={x:p.x-7,y:p.y-28,w:p.w+14,h:30},i;
+ var hitSomething=false;
  for(i=0;i<G.enemies.length;i++){var e=G.enemies[i];
   if(e.dead||!aabb(r,e))continue;
   e.vy=-280;e.launched=0.8;hitEnemy(e,8,p.facing,false,60,true);
+  hitSomething=true;
  }
- if(G.boss&&!G.boss.dead&&aabb(r,G.boss))hitBoss(G.boss,8,p.facing,false);
+ if(G.boss&&!G.boss.dead&&aabb(r,G.boss)){hitBoss(G.boss,8,p.facing,false);hitSomething=true;}
+ if(hitSomething)p.atkHit={ids:{}};
 }
 function hitEnemy(e,dmg,dir,heavy,kb,upIgnore){
  if(e.type==='rev'&&e.shieldStun<=0&&!upIgnore){
