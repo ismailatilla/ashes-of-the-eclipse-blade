@@ -99,8 +99,8 @@ var JUMPV=372, DJV=340, JCUT=0.5, COYOTE=0.09, JBUF=0.13;
 var DJ_BOOST=1.35, DJ_BOOST_MAX=175, DJ_BOOST_T=0.5;
 var DASHSPD=330, DASHT=0.16, DASHCD=0.45;
 var MAXHP=5;
-var COMBO=[{dmg:6,reach:17,kb:70},{dmg:7,reach:18,kb:90},{dmg:9,reach:21,kb:150,heavy:1}];
-var ATK_STARTUP=0.05, ATK_ACTIVE=0.09, ATK_REC=0.13, ATK_TOTAL=ATK_STARTUP+ATK_ACTIVE+ATK_REC;
+var COMBO=[{dmg:6,reach:34,kb:70},{dmg:7,reach:36,kb:90},{dmg:9,reach:42,kb:150,heavy:1}];
+var ATK_STARTUP=0, ATK_ACTIVE=0.09, ATK_REC=0.13, ATK_TOTAL=ATK_STARTUP+ATK_ACTIVE+ATK_REC;
 var ATK_BUFFER=0.55;
 /* ================= UTILS ================= */
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
@@ -993,7 +993,7 @@ function updPlayer(dt){
   p.atkT-=dt;
   var ph=ATK_TOTAL-p.atkT;
   if(p.upAtk>0){
-   if(ph>0.05&&ph<0.2&&!p.atkHit)doUpHit();
+   if(ph>0&&ph<0.18&&!p.atkHit)doUpHit();
   }else if(ph>ATK_STARTUP&&ph<ATK_STARTUP+ATK_ACTIVE&&!p.atkHit)doAtkHit();
   if(p.atkT<=0){
    if((p.atkQueued||p.atkBuf>0)&&p.atkStep<2&&!p.upAtk){p.atkQueued=false;p.atkBuf=0;startAttack(p.atkStep+1);}
