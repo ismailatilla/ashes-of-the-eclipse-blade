@@ -51,6 +51,10 @@ No build step, no server required — it's one file.
 
 Delivered lightly and non-intrusively: brief atmospheric title cards and 1–2 line dialogue/lore banners at chapter starts, shrine discoveries, and boss intros — all tap-to-skip so the action stays fast.
 
+## License
+
+Released under the **MIT License** — see [LICENSE](LICENSE). You are free to use, modify, merge, publish, distribute, sublicense, and even sell copies of this game, provided the copyright notice and this permission notice are included in all copies or substantial portions of the software.
+
 ---
 
 Built as a single-file game demo. Feel free to fork, tweak, and reuse.
