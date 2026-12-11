@@ -99,9 +99,10 @@ var JUMPV=372, DJV=340, JCUT=0.5, COYOTE=0.09, JBUF=0.13;
 var DJ_BOOST=1.35, DJ_BOOST_MAX=175, DJ_BOOST_T=0.5;
 var DASHSPD=330, DASHT=0.16, DASHCD=0.45;
 var MAXHP=5;
-var COMBO=[{dmg:6,reach:34,kb:70},{dmg:7,reach:36,kb:90},{dmg:9,reach:42,kb:150,heavy:1}];
+var COMBO=[{dmg:4,reach:34,kb:70,cost:0},{dmg:5,reach:36,kb:90,cost:8},{dmg:6,reach:42,kb:150,heavy:1,cost:14}];
+var MANA_MAX=100, MANA_REGEN=14, MANA_UPCOST=12;
 var ATK_STARTUP=0, ATK_ACTIVE=0.22, ATK_REC=0.10, ATK_TOTAL=ATK_STARTUP+ATK_ACTIVE+ATK_REC;
-var ATK_BUFFER=0.55;
+var ATK_BUFFER=0.55, ATK_WIN=0.6;
 /* ================= UTILS ================= */
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -892,15 +893,15 @@ function loadChapter(i){
   g.fillStyle=gr;g.fillRect(0,0,16,270);G.skyC[i]=c;}
  if(!G.bg[i])G.bg[i]=buildBG(i);
  G.player={x:L.start[0],y:L.start[1]-18,w:12,h:18,vx:0,vy:0,facing:1,grounded:false,coyote:0,jbuf:0,
-  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,djBoostT:0,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkHit:null,atkAim:0,
-  upAtk:0,hp:MAXHP,inv:0,hurtT:0,dead:false,anim:0,animT:0,frame:0,landT:0};
+  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,djBoostT:0,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkWin:0,atkHit:null,atkAim:0,
+  upAtk:0,hp:MAXHP,mana:MANA_MAX,inv:0,hurtT:0,dead:false,anim:0,animT:0,frame:0,landT:0};
  G.cam.x=clamp(G.player.x-CW/2,0,L.W-CW);G.cam.y=clamp(G.player.y-CH/2,0,Math.max(0,L.H-CH));
  AMB.start(i);
 }
 function respawn(){
  var L=G.lvl,p=G.player;
  p.x=G.checkpoint.x;p.y=G.checkpoint.y-p.h;p.vx=0;p.vy=0;p.hp=MAXHP;p.inv=1.2;p.dead=false;p.hurtT=0;
- p.dashT=0;p.dashCd=0;p.atkT=0;p.upAtk=0;p.usedDouble=false;p.canDash=true;p.cutOk=false;p.atkBuf=0;p.atkQueued=false;p.atkAim=0;
+ p.dashT=0;p.dashCd=0;p.atkT=0;p.upAtk=0;p.usedDouble=false;p.canDash=true;p.cutOk=false;p.atkBuf=0;p.atkQueued=false;p.atkWin=0;p.atkAim=0;p.mana=MANA_MAX;
  for(var s=0;s<L.spawns.length;s++){var sp=L.spawns[s];G.enemies[s]=makeEnemy(sp[0],sp[1],sp[2]);}
  G.projectiles=[];G.pickups=[];G.particles=[];G.floats=[];G.afters=[];
  if(G.boss){G.boss=null;G.bossTriggered=false;G.bossIntroDone=false;}
@@ -950,6 +951,8 @@ function updPlayer(dt){
  if(p.hurtT>0)p.hurtT-=dt;
  if(p.dashCd>0)p.dashCd-=dt;
  if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)G.combo=0;}
+ /* mana regenerates over time */
+ if(p.mana<MANA_MAX)p.mana=Math.min(MANA_MAX,p.mana+MANA_REGEN*dt);
  var dir=(IN.right?1:0)-(IN.left?1:0);
  /* analog axis from joystick: continuous speed from PSPD_MIN (slow walk) to PSPD_MAX (sprint).
     Linear mapping across the full tilt range for fine-grained control. */
@@ -998,6 +1001,7 @@ function updPlayer(dt){
   }}
  /* attacks */
  if(p.atkBuf>0)p.atkBuf-=dt;
+ if(p.atkWin>0)p.atkWin-=dt;else if(p.atkT<=0&&p.atkStep>0&&!p.upAtk){p.atkStep=0;p.atkHit=null;}
  if(p.atkT>0){
   p.atkT-=dt;
   var ph=ATK_TOTAL-p.atkT;
@@ -1005,18 +1009,37 @@ function updPlayer(dt){
    if(ph>0&&ph<0.18&&!p.atkHit)doUpHit();
   }else if(ph>ATK_STARTUP&&ph<ATK_STARTUP+ATK_ACTIVE&&!p.atkHit)doAtkHit();
   if(p.atkT<=0){
-   if((p.atkQueued||p.atkBuf>0)&&p.atkStep<2&&!p.upAtk){p.atkQueued=false;p.atkBuf=0;startAttack(p.atkStep+1);}
-   else{p.atkT=0;p.atkStep=0;p.atkHit=null;p.upAtk=0;}
+   var nxt=p.atkStep+1;
+   var canChain=(p.atkQueued||p.atkBuf>0)&&nxt<2&&!p.upAtk&&p.mana>=COMBO[nxt].cost;
+   if(canChain){p.atkQueued=false;p.atkBuf=0;startAttack(nxt);}
+   else{p.atkT=0;p.atkHit=null;p.upAtk=0;p.atkWin=ATK_WIN;if(p.atkStep>=2)p.atkStep=0;}
   }
  }
  if(IN.atkP>0){IN.atkP=0;
   if(p.atkT<=0){
-   if(G.unlocked.air&&IN.up){p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();p.vy=Math.min(p.vy,-60);SFX.play('swing');}
-   else startAttack(0);
+   if(G.unlocked.air&&IN.up){
+    if(p.mana>=MANA_UPCOST){p.mana-=MANA_UPCOST;p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();p.vy=Math.min(p.vy,-60);SFX.play('swing');}
+    else{SFX.play('warn');dmgNum(p.x+p.w/2,p.y-6,'NO MANA','#7ab4ff');}
+   }
+   else{
+    /* within the combo window: advance to the next hit; outside it: start fresh.
+       If the intended hit is unaffordable, block entirely (no free repeat). */
+    var startStep;
+    if(p.atkWin>0&&p.atkStep<2){
+     startStep=p.atkStep+1; /* advance the chain (steps 0,1,2 are all valid) */
+    }else{
+     startStep=0;
+    }
+    if(p.mana>=COMBO[startStep].cost){startAttack(startStep);}
+    else{SFX.play('warn');dmgNum(p.x+p.w/2,p.y-6,'NO MANA','#7ab4ff');p.atkWin=0;p.atkStep=0;}
+   }
   }else if(p.atkStep<2&&!p.upAtk){p.atkQueued=true;p.atkBuf=ATK_BUFFER;}
  }
  if(IN.cresP>0){IN.cresP=0;
-  if(G.unlocked.air&&p.atkT<=0){p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();SFX.play('swing');}
+  if(G.unlocked.air&&p.atkT<=0){
+   if(p.mana>=MANA_UPCOST){p.mana-=MANA_UPCOST;p.upAtk=1;p.atkT=0.34;p.atkHit=null;p.atkAim=whipAimAngle();SFX.play('swing');}
+   else{SFX.play('warn');dmgNum(p.x+p.w/2,p.y-6,'NO MANA','#7ab4ff');}
+  }
  }
  moveBody(p,dt,p.dashT>0);
  /* hazards */
@@ -1033,7 +1056,7 @@ function updPlayer(dt){
  for(i=0;i<L.shrines.length;i++){var sh=L.shrines[i];
   if(!G.shrineState[i]&&Math.abs(p.x+p.w/2-sh[0])<16&&Math.abs(p.y+p.h-sh[1])<24){
    G.shrineState[i]=true;G.checkpoint={x:sh[0]-6,y:sh[1]};
-   p.hp=MAXHP;SFX.play('shrine');
+   p.hp=MAXHP;p.mana=MANA_MAX;SFX.play('shrine');
    puff(sh[0],sh[1]-10,20,'#9fe4ff',90,0.8,-30);
    var li=G.ch*2+i;
    if(STORY.shrineLore[li])say('',STORY.shrineLore[li],4.2,false);
@@ -1067,7 +1090,11 @@ function updPlayer(dt){
  }
 }
 function startAttack(step){
- var p=G.player;p.atkStep=step;p.atkT=ATK_TOTAL;p.atkHit=null;p.atkQueued=false;p.atkBuf=0;
+ var p=G.player;
+ /* deduct the mana cost for this combo hit (hit 1 is free) */
+ var cost=COMBO[step].cost||0;
+ if(cost>0)p.mana=Math.max(0,p.mana-cost);
+ p.atkStep=step;p.atkT=ATK_TOTAL;p.atkHit=null;p.atkQueued=false;p.atkBuf=0;
  /* capture the whip aim direction from the joystick (or facing if neutral) */
  p.atkAim=whipAimAngle();
  if(step===2&&p.grounded)p.vx+=p.facing*40;
@@ -1781,9 +1808,19 @@ function drawHUD(){
  for(i=0;i<MAXHP;i++){
   ctx.drawImage(p.hp>i?SPR.heart[0]:SPR.heart[1],6+i*10,6);
  }
- /* chapter tag (top-left under hearts, clear of touch buttons) */
+ /* mana bar under the hearts */
+ var mw=MAXHP*10-2,mx=6,my=13;
+ ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(mx-1,my-1,mw+2,5);
+ ctx.fillStyle='#1a2438';ctx.fillRect(mx,my,mw,3);
+ var mp=Math.max(0,Math.min(1,p.mana/MANA_MAX));
+ ctx.fillStyle=mp<0.25?'#c05a3a':'#4a90d9';
+ ctx.fillRect(mx,my,mw*mp,3);
+ /* sheen on the filled portion */
+ ctx.globalAlpha=0.5;ctx.fillStyle='#9fd0ff';
+ ctx.fillRect(mx,my,mw*mp,1);ctx.globalAlpha=1;
+ /* chapter tag (top-left under mana bar, clear of touch buttons) */
  ctx.font='7px monospace';ctx.fillStyle='rgba(233,227,209,0.55)';
- ctx.fillText('CHAPTER '+LEVELS[G.ch].roman+' · '+LEVELS[G.ch].name,6,20);
+ ctx.fillText('CHAPTER '+LEVELS[G.ch].roman+' · '+LEVELS[G.ch].name,6,26);
  if(G.combo>2){ctx.fillStyle='#ffd27a';ctx.font='bold 9px monospace';ctx.fillText(G.combo+' HITS',CW-58,16);}
  /* boss bar */
  var b=G.boss;
