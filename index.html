@@ -86,6 +86,7 @@ var CW=480, CH=270;
 var GRAV=1350, MAXFALL=430;
 var PSPD=118, PACC=1100, PFRIC=1500, PAIR=820;
 var JUMPV=372, DJV=340, JCUT=0.5, COYOTE=0.09, JBUF=0.13;
+var DJ_BOOST=1.35, DJ_BOOST_MAX=175, DJ_BOOST_T=0.5;
 var DASHSPD=330, DASHT=0.16, DASHCD=0.45;
 var MAXHP=5;
 var COMBO=[{dmg:6,reach:17,kb:70},{dmg:7,reach:18,kb:90},{dmg:9,reach:21,kb:150,heavy:1}];
@@ -812,7 +813,7 @@ function loadChapter(i){
   g.fillStyle=gr;g.fillRect(0,0,16,270);G.skyC[i]=c;}
  if(!G.bg[i])G.bg[i]=buildBG(i);
  G.player={x:L.start[0],y:L.start[1]-18,w:12,h:18,vx:0,vy:0,facing:1,grounded:false,coyote:0,jbuf:0,
-  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkHit:null,
+  usedDouble:false,canDash:true,dashT:0,dashCd:0,dashDir:1,djBoostT:0,atkT:0,atkStep:0,atkQueued:false,atkBuf:0,atkHit:null,
   upAtk:0,hp:MAXHP,inv:0,hurtT:0,dead:false,anim:0,animT:0,frame:0,landT:0};
  G.cam.x=clamp(G.player.x-CW/2,0,L.W-CW);G.cam.y=clamp(G.player.y-CH/2,0,Math.max(0,L.H-CH));
  AMB.start(i);
@@ -876,7 +877,11 @@ function updPlayer(dt){
   if((p.animT*30|0)%2===0)G.afters.push({x:p.x,y:p.y,f:p.facing,t:0,fr:p.frame});
   if(p.dashT<=0){p.vx=p.dashDir*PSPD*0.8;}
  }else{
-  if(dir!==0){p.vx=approach(p.vx,dir*PSPD,(p.grounded?PACC:PAIR)*dt);p.facing=dir;}
+  if(p.djBoostT>0)p.djBoostT-=dt;
+  if(dir!==0){
+   var airTarget=(p.djBoostT>0)?Math.min(PSPD*DJ_BOOST,DJ_BOOST_MAX):PSPD;
+   p.vx=approach(p.vx,dir*airTarget,(p.grounded?PACC:PAIR)*dt);p.facing=dir;
+  }
   else p.vx=approach(p.vx,0,(p.grounded?PFRIC:PAIR*0.4)*dt);
   p.vy+=GRAV*dt;if(p.vy>MAXFALL)p.vy=MAXFALL;
   if(IN.jumpP>0){p.jbuf=JBUF;IN.jumpP=0;}
@@ -884,7 +889,17 @@ function updPlayer(dt){
   if(p.grounded)p.coyote=COYOTE;else if(p.coyote>0)p.coyote-=dt;
   if(p.jbuf>0){
    if(p.grounded||p.coyote>0){p.vy=-JUMPV;p.jbuf=0;p.coyote=0;p.grounded=false;p.usedDouble=false;p.cutOk=true;SFX.play('jump');puff(p.x+p.w/2,p.y+p.h,5,'#aab4cc',60,0.3,200);}
-   else if(G.unlocked.air&&!p.usedDouble){p.vy=-DJV;p.jbuf=0;p.usedDouble=true;p.cutOk=false;SFX.play('djump');puff(p.x+p.w/2,p.y+p.h,9,'#b98af4',90,0.4,120);}
+   else if(G.unlocked.air&&!p.usedDouble){
+    p.vy=-DJV;p.jbuf=0;p.usedDouble=true;p.cutOk=false;
+    /* momentum carry: keep run speed, add a capped forward burst that persists for DJ_BOOST_T */
+    var boostDir=dir!==0?dir:p.facing;
+    var cur=p.vx*boostDir;
+    var newSpeed=Math.max(cur,PSPD)+40;
+    if(newSpeed>DJ_BOOST_MAX)newSpeed=DJ_BOOST_MAX;
+    p.vx=boostDir*newSpeed;
+    p.djBoostT=DJ_BOOST_T;
+    SFX.play('djump');puff(p.x+p.w/2,p.y+p.h,9,'#b98af4',90,0.4,120);
+   }
   }
   if(p.cutOk&&!IN.jump&&p.vy<-JUMPV*JCUT){p.vy=-JUMPV*JCUT;p.cutOk=false;}
  }
