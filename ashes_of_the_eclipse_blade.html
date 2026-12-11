@@ -27,6 +27,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
 #bC{right:4vw;bottom:calc(7vh + clamp(66px,19vmin,108px))}
 #bM{position:fixed;top:calc(2vh + env(safe-area-inset-top));right:2vw;z-index:30;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,18,.5);color:#cfd8ea;display:flex;align-items:center;justify-content:center;font-size:18px;pointer-events:auto;opacity:.7}
 #bM.off{opacity:.35}
+#bF{position:fixed;top:calc(2vh + env(safe-area-inset-top));right:calc(2vw + 46px);z-index:30;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,18,.5);color:#cfd8ea;display:flex;align-items:center;justify-content:center;font-size:18px;pointer-events:auto;opacity:.7}
 #rot{position:fixed;left:50%;transform:translateX(-50%);bottom:2vh;z-index:25;font-size:11px;letter-spacing:.18em;color:#8b93a8;background:rgba(6,9,18,.7);border:1px solid rgba(190,200,230,.2);padding:5px 12px;border-radius:20px;pointer-events:none;display:none}
 @media (orientation:portrait){#rot{display:block}}
 .ovl{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh 6vw;background:radial-gradient(ellipse at 50% 40%,rgba(10,14,28,.82),rgba(3,4,9,.94))}
@@ -63,6 +64,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
  <div class="tb hid" id="bC">&#8963;</div>
 </div>
 <div id="bM">&#9835;</div>
+<div id="bF">&#x26F6;</div>
 <div id="rot">&#8635; ROTATE FOR A LARGER VIEW</div>
 <div id="msg"></div>
 <div id="dlg" class="hid"><span id="dlgWho"></span><span id="dlgTxt"></span></div>
@@ -70,7 +72,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
  <h1>ASHES OF THE<br>ECLIPSE BLADE</h1>
  <p class="tsub">A CHRONICLE OF VAELOR</p>
  <p class="tap blink">&mdash; TAP TO BEGIN &mdash;</p>
- <p class="tkeys">WASD / ARROWS MOVE &middot; SPACE JUMP &middot; J / Z ATTACK &middot; K / X DASH<br>TOUCH: ON-SCREEN BUTTONS &middot; HOLD UP + ATTACK = CRESCENT SLASH</p>
+ <p class="tkeys">WASD / ARROWS MOVE &middot; SPACE JUMP &middot; J / Z ATTACK &middot; K / X DASH &middot; F FULLSCREEN<br>TOUCH: ON-SCREEN BUTTONS &middot; HOLD UP + ATTACK = CRESCENT SLASH</p>
 </div>
 <div id="card" class="ovl hid">
  <div id="cardKick"></div><h1 id="cardTitle"></h1><p id="cardSub"></p><div class="tap blink">&mdash; TAP &mdash;</div>
@@ -214,6 +216,21 @@ function toggleMute(){
  var b=document.getElementById('bM');
  if(b)b.className=AU.muted?'off':'';
 }
+function toggleFS(){
+ var d=document,el=d.documentElement;
+ var fsEl=d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement;
+ if(!fsEl){
+  var req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+  if(req){try{var r=req.call(el);if(r&&r.catch)r.catch(function(){});}catch(e){}}
+ }else{
+  var ex=d.exitFullscreen||d.webkitExitFullscreen||d.msExitFullscreen;
+  if(ex){try{var r2=ex.call(d);if(r2&&r2.catch)r2.catch(function(){});}catch(e2){}}
+ }
+}
+function fsState(){
+ var d=document;
+ return !!(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement);
+}
 /* ================= INPUT ================= */
 var IN={left:0,right:0,up:0,down:0,jump:0,jumpP:0,atkP:0,dashP:0,cresP:0};
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
@@ -227,6 +244,7 @@ function attachInput(){
   if(e.code==='KeyJ'||e.code==='KeyZ')IN.atkP=1;
   if(e.code==='KeyK'||e.code==='KeyX')IN.dashP=1;
   if(e.code==='KeyL'||e.code==='KeyC')IN.cresP=1;
+  if(e.code==='KeyF')toggleFS();
  });
  addEventListener('keyup',function(e){
   var k=KEYMAP[e.code];if(k)IN[k]=0;
@@ -259,6 +277,7 @@ function attachInput(){
  document.getElementById('dlg').addEventListener('pointerdown',function(e){e.stopPropagation();if(UI)UI.tapDlg();});
  cvs.addEventListener('pointerdown',tap);
  document.getElementById('bM').addEventListener('pointerdown',function(e){e.stopPropagation();auResume();toggleMute();});
+ document.getElementById('bF').addEventListener('pointerdown',function(e){e.stopPropagation();auResume();toggleFS();});
  addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
  addEventListener('gesturestart',function(e){e.preventDefault();});
  addEventListener('contextmenu',function(e){e.preventDefault();});
