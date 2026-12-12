@@ -32,7 +32,7 @@ No build step, no server required — it's one file.
 - **Parry** — tap PARRY at the moment of impact to deflect blows and projectiles: no damage, +15 mana, and your next strike becomes a double-damage **Riposte**.
 - **Dusk Shrines** are checkpoints — full heal and mana, plus a lore whisper if hint banners are enabled.
 
-## The Three Chapters
+## The Chapters
 
 1. **The Sunken Courtyard** — rain-slicked ruins, moonlight, Hollow Soldiers and Rotting Bats. Fundamentals: move, jump, 3-hit combo.
    - **Boss:** *Warden Vane, the Rusted Sentinel* (telegraphed overhead slams and lunges).
@@ -43,6 +43,9 @@ No build step, no server required — it's one file.
 3. **The Eclipse Spire** — shattered stained glass, violet eclipse skies, floating platforms, and **Elite** enemies: violet-tinted veterans with 1.7× health, +15% speed and better drops, marked with a ★. A vertical gauntlet combining double jump + mid-air dash.
    - **Final Boss:** *Lord Malakor, Bearer of the Eclipse* — a multi-phase fight requiring every ability: dash through beams, jump shockwaves, strike airborne weak points.
    - **Ending:** epilogue screen with completion stats (time, damage taken, parries, max combo).
+4. **The Hollow Crown** *(secret — unlock by collecting all 12 ash fragments)* — the post-epilogue last vigil: a 4200px obsidian-and-gold run to the Throne of the Swallowed Sun. Dash-gated gaps, double-jump staircases, two secret niches, coronfire pools, two dusk shrines.
+   - **Final Boss:** *The Hollow Crown* — a three-phase royal fight whose core stays SEALED outside attack windows: corona shard spirals, throne pillars, eclipse pulls, shard rain, regal summons — and the **Crown Verdict**, a lance you can parry to stagger it for a long riposte window.
+   - **Ending:** *The Last Vigil* — its own chapter record and two achievements, kept separate from the main chronicle's best-run record.
 
 ### Fairness & checkpoints
 - **No soft-locks:** every gap, ledge, and hazard is calibrated to the movement you've unlocked *so far* (Chapter 1 never requires the double jump, etc.).
@@ -61,6 +64,15 @@ No build step, no server required — it's one file.
 ## Story
 
 Delivered lightly and non-intrusively: brief atmospheric title cards and 1–2 line dialogue/lore banners at chapter starts, shrine discoveries, and boss intros — all tap-to-skip so the action stays fast.
+
+## What's new in v1.6.0
+
+- **Secret Chapter IV — The Hollow Crown** — all 12 ash fragments unseal a fourth chapter on the title screen (the locked button shows your ◆ progress): an obsidian-and-gold gauntlet to the Throne of the Swallowed Sun with dash gaps, double-jump stairs, secret niches, coronfire pools and two shrines.
+- **The Hollow Crown boss** — 210 HP (336 in NG+), three phases, SEALED core outside attack windows. Corona spirals, throne pillars, eclipse pulls with void novae, shard rain, regal summons of guards and relics — and the Crown Verdict lance, parryable into a stagger window.
+- **Three new enemies** — Obsidian Guard (frontal block; heavy hits BREAK it; shield only down during recover), Relic Idol (dormant statue → void-burst volleys), Stiletto (crouch-tell dash assassin).
+- **The Last Vigil ending** — the chapter-IV finale writes its own record (BEST · CHAPTER IV) and unlocks THE HOLLOW CROWN FALLS + THE LAST VIGIL achievements without touching your main-chronicle best run; New Game+ is offered right there.
+- **Chapter-IV audio identity** — 55Hz ritual drone, bell falls, gold shimmer, plus four new synthesized boss cues (corona, pull, pillar, verdict).
+- **Migration-safe** — pre-v1.6 records, fragments and unlocks load untouched; nothing resets.
 
 ## What's new in v1.5.0
 
