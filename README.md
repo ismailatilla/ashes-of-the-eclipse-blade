@@ -62,6 +62,14 @@ No build step, no server required — it's one file.
 
 Delivered lightly and non-intrusively: brief atmospheric title cards and 1–2 line dialogue/lore banners at chapter starts, shrine discoveries, and boss intros — all tap-to-skip so the action stays fast.
 
+## What's new in v1.5.0
+
+- **Chronicle & achievements** — 17 achievements tracked across sessions (first blood, parry acolyte, unbroken chain, fragment milestones, flawless runs, NG+ cycles…), with toast notifications and a scrollable **Chronicle** panel from the pause menu that also shows your personal records: best time per chapter, best run, completions, deaths and NG+ cycles.
+- **Chapter select** — the title screen now lets you jump straight into any unlocked chapter (Ch. II needs Shadow Dash, Ch. III needs Air Step; picking a chapter restores the techniques it requires).
+- **New Game+** — after the epilogue, restart the campaign with enemies at 1.6× HP per cycle (and tougher hits from the third cycle on, capped). Cycle count shows in the HUD, the epilogue and your records.
+- **Ash fragments & secret rooms** — 12 hidden ember fragments (4 per chapter) tucked into optional nooks: above enemy patrols, behind dash gaps, and in four secret one-way-platform rooms gated by jump / dash / double-jump. Fragments unlock lore shards (rain ledgers, pour-counts, glass weeping…) and chapter memories; all 12 unlock a codex and the ASH HOARDER achievement. Best counts persist per chapter, and fragments survive death within a chapter.
+- **Story consistency** — the in-game prologue card now matches the established weapon identity ("a lash of dusklight").
+
 ## What's new in v1.4.1
 
 - **Fairness pass** — a full code audit landed: boss-kill unlocks can no longer be lost to a player-death race, the combo counter now truly resets on timeout, the post-finisher window no longer skips the free combo hit, dash afterimages face the right way, and a vent death can no longer carry into the shrine/exit logic of the same frame.
