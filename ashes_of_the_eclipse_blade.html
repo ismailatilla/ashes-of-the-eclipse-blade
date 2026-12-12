@@ -21,7 +21,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
 #cv{image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
 .hid{display:none!important}
 #tc{position:fixed;inset:0;z-index:10;pointer-events:none}
-.tb{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;width:clamp(58px,17vmin,96px);height:clamp(58px,17vmin,96px);border-radius:50%;border:2px solid rgba(220,230,255,.28);background:radial-gradient(circle at 50% 35%,rgba(120,140,190,.16),rgba(10,14,26,.34));color:#dfe6f5;font-size:clamp(22px,7vmin,40px);opacity:.42;transition:opacity .08s,transform .08s;text-shadow:0 0 8px rgba(140,180,255,.5)}
+.tb{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;width:clamp(58px,17vmin,96px);height:clamp(58px,17vmin,96px);border-radius:50%;border:2px solid rgba(220,230,255,.28);background:radial-gradient(circle at 50% 35%,rgba(120,140,190,.16),rgba(10,14,26,.34));color:#dfe6f5;font-size:clamp(22px,7vmin,40px);opacity:.55;transition:opacity .08s,transform .08s;text-shadow:0 0 8px rgba(140,180,255,.5)}
 .tb.on{opacity:.85;transform:scale(.94)}
 .tb.new{animation:pop 1.1s ease 4}
 @keyframes pop{0%,100%{box-shadow:0 0 0 rgba(150,200,255,0)}50%{box-shadow:0 0 24px rgba(150,200,255,.85);opacity:.9}}
@@ -45,7 +45,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
 .ovl{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh 6vw;background:radial-gradient(ellipse at 50% 40%,rgba(10,14,28,.82),rgba(3,4,9,.94))}
 #title h1{font-size:clamp(26px,7vmin,58px);letter-spacing:.14em;color:#f2ead2;text-shadow:0 0 18px rgba(255,180,80,.35),0 2px 0 #000;line-height:1.3}
 .tsub{margin-top:10px;font-size:clamp(11px,2.6vmin,16px);letter-spacing:.3em;color:#a9b2c8}
-.tkeys{margin-top:30px;font-size:clamp(9px,2vmin,13px);letter-spacing:.12em;color:#6d7590;line-height:1.7}
+.tkeys{margin-top:30px;font-size:clamp(9px,2vmin,13px);letter-spacing:.12em;color:#8a93ad;line-height:1.7}
 #cardKick{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.5em;color:#c9a35c;margin-bottom:12px}
 #cardTitle{font-size:clamp(22px,6vmin,46px);letter-spacing:.12em;color:#f4ecd8;text-shadow:0 0 22px rgba(255,190,90,.25);line-height:1.3}
 #cardSub{margin-top:14px;font-size:clamp(12px,2.8vmin,17px);color:#b9c0d4;max-width:82vw;line-height:1.55}
@@ -86,7 +86,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04050a;touch-action
 <div id="bM">&#9835;</div>
 <div id="bF">&#x26F6;</div>
 <div id="bP">&#9208;</div>
-<div id="ver">v1.4.0</div>
+<div id="ver">v1.4.1</div>
 <div id="rot">&#8635; ROTATE FOR A LARGER VIEW</div>
 <div id="msg"></div>
 <div id="dlg" class="hid"><span id="dlgWho"></span><span id="dlgTxt"></span></div>
@@ -395,6 +395,7 @@ function attachInput(){
  cvs.addEventListener('pointerdown',tap);
  document.getElementById('bM').addEventListener('pointerdown',function(e){e.stopPropagation();auResume();toggleMute();});
  document.getElementById('bF').addEventListener('pointerdown',function(e){e.stopPropagation();auResume();toggleFS();});
+ if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||cvs.requestFullscreen||cvs.webkitRequestFullscreen))document.getElementById('bF').style.display='none';
  document.getElementById('bP').addEventListener('pointerdown',function(e){e.stopPropagation();auResume();togglePause();});
  var shB=document.getElementById('setShake');
  if(shB)shB.addEventListener('click',function(){SETTINGS.shake=!SETTINGS.shake;saveSettings();syncSettingsUI();SFX.play('select');});
@@ -970,7 +971,10 @@ function respawn(){
  p.dashT=0;p.dashCd=0;p.atkT=0;p.upAtk=0;p.usedDouble=false;p.canDash=true;p.cutOk=false;p.atkBuf=0;p.atkQueued=false;p.atkWin=0;p.atkAim=0;p.mana=MANA_MAX;p.parT=0;p.ripT=0;p.parCd=0;
  G.enemies=[];for(var s=0;s<L.spawns.length;s++){var sp=L.spawns[s];G.enemies.push(makeEnemy(sp[0],sp[1],sp[2],sp[3]));}
  G.projectiles=[];G.pickups=[];G.particles=[];G.floats=[];G.afters=[];
- if(G.boss){G.boss=null;G.bossTriggered=false;G.bossIntroDone=false;}
+ if(G.boss&&!G.boss.dead){G.boss=null;G.bossTriggered=false;G.bossIntroDone=false;} /* a DEAD boss is kept so its tech/epilogue branch still completes after respawn */
+ G.dlgQ.length=0;UI.dlgOn=false;G.dlgPause=false;G.dlgT=0;G.hitstop=0;G.shake=0;
+ IN.left=IN.right=IN.up=IN.down=IN.jump=IN.jumpP=IN.atkP=IN.dashP=IN.cresP=IN.parP=IN.jax=0;
+ if(window.__joyReset)window.__joyReset();
  G.cam.x=clamp(p.x-CW/2,0,L.W-CW);G.cam.y=clamp(p.y-CH/2,0,Math.max(0,L.H-CH));
 }
 function makeEnemy(type,x,gy,elite){
@@ -1020,7 +1024,7 @@ function updPlayer(dt){
  if(p.parT>0)p.parT-=dt;
  if(p.ripT>0)p.ripT-=dt;
  if(p.parCd>0)p.parCd-=dt;
- if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)G.combo=0;}
+ if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
  /* mana regenerates over time */
  if(p.mana<MANA_MAX)p.mana=Math.min(MANA_MAX,p.mana+MANA_REGEN*dt);
  var dir=(IN.right?1:0)-(IN.left?1:0);
@@ -1087,7 +1091,7 @@ function updPlayer(dt){
    var nxt=p.atkStep+1;
    var canChain=(p.atkQueued||p.atkBuf>0)&&nxt<2&&!p.upAtk&&p.mana>=COMBO[nxt].cost;
    if(canChain){p.atkQueued=false;p.atkBuf=0;startAttack(nxt);}
-   else{p.atkT=0;p.atkHit=null;p.upAtk=0;p.atkWin=ATK_WIN;if(p.atkStep>=2)p.atkStep=0;}
+   else{p.atkT=0;p.atkHit=null;p.upAtk=0;if(p.atkStep>=2){p.atkStep=0;p.atkWin=0;}else{p.atkWin=ATK_WIN;}}
   }
  }
  if(IN.atkP>0){IN.atkP=0;
@@ -1126,7 +1130,8 @@ function updPlayer(dt){
   if(cyc>1.5){var vr={x:v[0]-5,y:v[1]-26,w:10,h:26};
    if(aabb(p,vr))damagePlayer(1,v[0],v[1]-13);
    if((G.t*20|0)%2===0)G.particles.push({x:v[0]+rnd(-3,3),y:v[1]-2,vx:rnd(-8,8),vy:-rnd(40,90),t:0,life:0.5,c:'#dfe6f0',s:2,g:-40});}}
- if(p.y>L.H+40){killPlayer();return;}
+   if(p.dead)return; /* a vent kill this frame must not run shrine/exit/boss logic */
+   if(p.y>L.H+40){killPlayer();return;}
  /* shrines */
  for(i=0;i<L.shrines.length;i++){var sh=L.shrines[i];
   if(!G.shrineState[i]&&Math.abs(p.x+p.w/2-sh[0])<16&&Math.abs(p.y+p.h-sh[1])<24){
@@ -1429,7 +1434,7 @@ function spawnBoss(type,arena){
   hp:100,maxhp:100,state:'wait',t:0,anim:0,phase:1,dead:false,deadT:0,flash:0,coreOpen:0,arena:arena,floorY:floorY,contactCd:0};
  if(type==='vane'){b.hp=b.maxhp=120;b.w=22;b.h=36;}
  if(type==='ignis'){b.hp=b.maxhp=150;b.w=22;b.h=36;}
- if(type==='mal'){b.hp=b.maxhp=200;b.w=26;b.h=40;b.hoverY=floorY-118;b.y=b.hoverY;}
+ if(type==='mal'){b.hp=b.maxhp=160;b.w=26;b.h=40;b.hoverY=floorY-118;b.y=b.hoverY;}
  G.boss=b;
 }
 function hitBoss(b,dmg,dir,heavy){
@@ -1445,7 +1450,7 @@ function hitBoss(b,dmg,dir,heavy){
  SFX.play(heavy?'heavy':'hit');
  G.hitstop=Math.max(G.hitstop,heavy?0.07:0.035);
  G.shake=Math.max(G.shake,heavy?6:3);
- var ph=b.type==='mal'?(b.hp>133?1:(b.hp>66?2:3)):(b.hp<=b.maxhp*0.5?2:1);
+ var ph=b.type==='mal'?(b.hp>106?1:(b.hp>53?2:3)):(b.hp<=b.maxhp*0.5?2:1);
  if(ph!==b.phase){
   b.phase=ph;b.state='roar';b.t=0;
   var pk=b.type==='mal'?STORY.bossPhase['mal'+ph]:STORY.bossPhase[b.type+'2'];
@@ -1455,11 +1460,20 @@ function hitBoss(b,dmg,dir,heavy){
  }
  if(b.hp<=0)killBoss(b);
 }
+function applyTechUnlocks(ch){
+ /* unlocks are applied at kill time (not at the tech screen) so a player death
+    during the boss death animation can never wipe the reward (audit race fix) */
+ if(ch===0){G.unlocked.dash=true;$('bD').classList.remove('hid');$('bD').classList.add('new');
+  G.unlocked.par=true;$('bPar').classList.remove('hid');$('bPar').classList.add('new');}
+ else if(ch===1){G.unlocked.air=true;$('bC').classList.remove('hid');$('bC').classList.add('new');}
+ saveUnlocks();
+}
 function killBoss(b){
  b.dead=true;b.deadT=0;
  SFX.play('boom');G.hitstop=0.45;G.shake=10;
  puff(b.x+b.w/2,b.y+b.h/2,50,'#ffd27a',190,1.2,120);
  puff(b.x+b.w/2,b.y+b.h/2,30,'#fff',120,0.8,60);
+ applyTechUnlocks(G.ch);
  var lines=b.type==='vane'?['VANE',"'The rust... falls away. Well struck, bladebearer.'"]:
   b.type==='ignis'?['IGNIS',"'Forged... unmade. The fire remembers you.'"]:
   ['MALAKOR',"'The eclipse... breaks. Take back what was taken.'"];
@@ -1474,12 +1488,9 @@ function updBoss(dt){
   if(b.deadT>2.2&&!b.done){
    b.done=true;G.boss=null;
    if(G.ch<2){show('tech');G.mode='tech';
-    if(G.ch===0){setTxt('techTitle',STORY.techDash.title);$('techBody').innerHTML=STORY.techDash.body;
-     G.unlocked.dash=true;$('bD').classList.remove('hid');$('bD').classList.add('new');
-     G.unlocked.par=true;$('bPar').classList.remove('hid');$('bPar').classList.add('new');}
-    else{setTxt('techTitle',STORY.techAir.title);$('techBody').innerHTML=STORY.techAir.body;
-     G.unlocked.air=true;$('bC').classList.remove('hid');$('bC').classList.add('new');}
-    saveUnlocks();
+    if(G.ch===0){setTxt('techTitle',STORY.techDash.title);$('techBody').innerHTML=STORY.techDash.body;}
+    else{setTxt('techTitle',STORY.techAir.title);$('techBody').innerHTML=STORY.techAir.body;}
+    applyTechUnlocks(G.ch);
     SFX.play('unlock');
    }else{
     say('',STORY.bossIntro.mal.lines[1][1],3,true);
@@ -1517,7 +1528,7 @@ function updBossVane(b,dt,dx,fx,A){
   b.vx=approach(b.vx,Math.sign(dx)*(b.phase===2?46:30),300*dt);
   b.vy+=GRAV*dt;if(b.vy>MAXFALL)b.vy=MAXFALL;
   moveBody(b,dt);
-  if(Math.abs(dx)<46&&b.t>1.1){b.state=b.phase===2&&Math.random()<0.5?'lunge':'slamTell';b.t=0;b.vx=0;}
+  if(Math.abs(dx)<46&&b.t>1.1){b.state=b.phase===2&&Math.random()<0.5?'lunge':'slamTell';b.t=0;b.vx=0;if(b.state==='lunge')SFX.play('warn');}
   else if(b.t>2.2){b.state='walk';b.t=0;}
  }else if(b.state==='slamTell'){
   b.vx=0;b.vy+=GRAV*dt;moveBody(b,dt);
@@ -1536,11 +1547,11 @@ function updBossVane(b,dt,dx,fx,A){
   }
   if(b.t>0.5){b.state='rest';b.t=0;b.slammed=false;}
  }else if(b.state==='lunge'){
-  if(b.t<0.25){b.vx=0;}
-  else if(b.t<0.6){b.vx=b.facing*270;b.vy=0;}
+  if(b.t<0.35){b.vx=0;}
+  else if(b.t<0.7){b.vx=b.facing*270;b.vy=0;}
   else{b.vx=approach(b.vx,0,900*dt);}
   b.vy+=GRAV*dt;moveBody(b,dt);
-  if(b.t>0.9){b.state='rest';b.t=0;}
+  if(b.t>1.0){b.state='rest';b.t=0;}
  }else if(b.state==='rest'){
   b.vx=approach(b.vx,0,600*dt);b.vy+=GRAV*dt;moveBody(b,dt);
   if(b.t>(b.phase===2?0.7:1.1)){b.state='idle';b.t=0;}
@@ -1555,6 +1566,7 @@ function updBossIgnis(b,dt,dx,fx,A){
   if(b.t>1.4){b.state=Math.random()<0.55?'waveTell':'diveTell';b.t=0;b.vx=0;}
  }else if(b.state==='waveTell'){
   b.vx=0;b.vy+=GRAV*dt;moveBody(b,dt);
+  if((b.t*6|0)!==((b.t-dt)*6|0))SFX.play('warn');
   if(b.t>0.5&&!b.waved){b.waved=true;
    var n=b.phase===2?3:1;
    for(var i=0;i<n;i++){
@@ -1603,7 +1615,7 @@ function updBossMal(b,dt,dx,fx,A){
   b.y=approach(b.y,targetY,80*dt);
   if((b.t*6|0)!==((b.t-dt)*6|0))SFX.play('warn');
   if(b.t>0.6){b.state='beam';b.t=0;b.fired=0;
-   b.nBeams=b.phase===3?5:(b.phase===2?4:3);}
+   b.nBeams=b.phase===3?4:(b.phase===2?4:3);}
  }else if(b.state==='beam'){
   b.y=approach(b.y,targetY,80*dt);
   if(b.t>0.15+b.fired*0.18&&b.fired<b.nBeams){
@@ -1631,7 +1643,7 @@ function updBossMal(b,dt,dx,fx,A){
   }
  }else if(b.state==='rise'){
   b.y=approach(b.y,b.hoverY,110*dt);
-  if(Math.abs(b.y-b.hoverY)<4){b.state='core';b.t=0;b.slammed=false;b.coreOpen=b.phase===3?1.4:1.7;}
+  if(Math.abs(b.y-b.hoverY)<4){b.state='core';b.t=0;b.slammed=false;b.coreOpen=b.phase===3?1.8:1.7;}
  }else if(b.state==='summon'){
   b.y=approach(b.y,targetY,80*dt);
   if(b.t>0.5&&!b.summoned){b.summoned=true;
@@ -1739,7 +1751,7 @@ function drawWorld(){
  }
  /* pickups */
  for(i=0;i<G.pickups.length;i++){var pk=G.pickups[i];
-  ctx.drawImage(pk.t%0.6<0.3?SPR.heart[0]:SPR.heart[0],pk.x-3,pk.y-3);
+  ctx.drawImage(pk.t%0.6<0.3?SPR.heart[0]:SPR.heart[1],pk.x-3,pk.y-3);
  }
  /* enemies */
  for(i=0;i<G.enemies.length;i++){var e=G.enemies[i];
@@ -1799,7 +1811,7 @@ function drawPlayer(){
  /* afterimages */
  for(var ai=0;ai<G.afters.length;ai++){var af=G.afters[ai];
   ctx.globalAlpha=0.4*(1-af.t/0.3);
-  ctx.drawImage(flipOf(K.dash),Math.round(af.x-4),Math.round(af.y+p.h-24));
+  ctx.drawImage(af.f>0?K.dash:flipOf(K.dash),Math.round(af.x-4),Math.round(af.y+p.h-24));
   ctx.globalAlpha=1;}
  ctx.drawImage(p.facing>0?img:flipOf(img),dx,dy);
  /* live directional whip lash during an attack */
@@ -1982,6 +1994,7 @@ function resumeGame(){
 function togglePause(){if(G.mode==='pause')resumeGame();else pauseGame();}
 function showEpilogue(){
  G.mode='epi';
+ G.dlgQ.length=0;UI.dlgOn=false;G.dlgPause=false;G.dlgT=0;
  hideAllOvl();
  var s=G.stats;
  var mm=Math.floor(s.time/60),ss=Math.floor(s.time%60);

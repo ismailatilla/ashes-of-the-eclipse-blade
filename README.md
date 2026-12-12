@@ -2,7 +2,7 @@
 
 A complete, self-contained, single-file HTML5 2D action-platformer. Everything — HTML, CSS, JavaScript, a Web Audio synthesizer, and all procedural pixel art — lives in **one `.html` file** with **zero external dependencies, CDNs, or URLs**. Open it in any browser and play.
 
-> The kingdom of **Vaelor** has fallen into perpetual twilight after the **Eclipse Shattering** corrupted its three Citadel Wardens. You are **Kael**, the last surviving Duskblade, wielding a fractured ancestral sword that absorbs the essence of fallen Wardens to restore its lost techniques.
+> The kingdom of **Vaelor** has fallen into perpetual twilight after the **Eclipse Shattering** corrupted its three Citadel Wardens. You are **Kael**, the last surviving Duskblade, wielding a fractured ancestral blade whose edge answers as a lash of dusklight — absorbing the essence of fallen Wardens to restore its lost techniques.
 
 ## Play
 
@@ -53,7 +53,7 @@ No build step, no server required — it's one file.
 ## Technical notes
 
 - **Single file.** No frameworks, no assets, no network calls.
-- **Procedural pixel art.** Characters, bosses, tiles, and backgrounds are drawn programmatically onto offscreen `<canvas>` elements — distinct palettes and tilesets per chapter, with full animation states (idle, run, jump, double jump, dash with afterimage trail, 3-hit combo, up-slash, hurt, death).
+- **Procedural pixel art.** Characters, bosses, tiles, and backgrounds are drawn programmatically onto offscreen `<canvas>` elements — distinct palettes and tilesets per chapter, with full animation states (idle, run, jump, double jump, dash with afterimage trail, 3-hit combo, up-slash, hurt, death). The only exception is the whip lash, which rides a tiny embedded sprite sheet generated at build time.
 - **Game feel.** Hit-stop (freeze frames on heavy impacts), screen shake (toggleable), floating damage numbers, and parallax backgrounds that shift by chapter. Collision geometry is cached per level and particles are pooled with a hard cap, keeping the frame stable on mobile.
 - **Web Audio.** All sound effects and chapter-specific ambient synth loops are generated procedurally via the Web Audio API and unlocked on first touch; the mixer resyncs cleanly after pause/background interruptions.
 - **Mobile-first.** `touch-action: none`, no pull-to-refresh, no pinch-zoom, no text selection. Safe-area insets for notched devices, 44px+ touch targets, auto-scaling for portrait and landscape, and a full keyboard fallback.
@@ -61,6 +61,12 @@ No build step, no server required — it's one file.
 ## Story
 
 Delivered lightly and non-intrusively: brief atmospheric title cards and 1–2 line dialogue/lore banners at chapter starts, shrine discoveries, and boss intros — all tap-to-skip so the action stays fast.
+
+## What's new in v1.4.1
+
+- **Fairness pass** — a full code audit landed: boss-kill unlocks can no longer be lost to a player-death race, the combo counter now truly resets on timeout, the post-finisher window no longer skips the free combo hit, dash afterimages face the right way, and a vent death can no longer carry into the shrine/exit logic of the same frame.
+- **Boss tuning** — Lord Malakor 200→160 HP with rescaled phase thresholds, phase-3 core window widened (1.4→1.8s) and beam fan trimmed (5→4); Vane's lunge tell lengthened (0.25→0.35s, dash reach preserved) with an audio cue; Ignis's fire-wave tell now ticks audibly.
+- **Polish** — heart pickups blink, respawn clears dialogs/input/hit-stop, the epilogue can't be covered by a lingering lore dialog, iOS hides the unsupported fullscreen button, and touch-button/key-hint contrast improved.
 
 ## What's new in v1.4.0
 
