@@ -2,11 +2,11 @@
 
 A complete, self-contained, single-file HTML5 2D action-platformer. Everything — HTML, CSS, JavaScript, a Web Audio synthesizer, and all procedural pixel art — lives in **one `.html` file** with **zero external dependencies, CDNs, or URLs**. Open it in any browser and play.
 
-> The kingdom of **Vaelor** has fallen into perpetual twilight after the **Eclipse Shattering** corrupted its three Citadel Wardens. You are **Kael**, the last surviving Duskblade, wielding a fractured ancestral greatsword that absorbs the essence of fallen Wardens to restore its lost techniques.
+> The kingdom of **Vaelor** has fallen into perpetual twilight after the **Eclipse Shattering** corrupted its three Citadel Wardens. You are **Kael**, the last surviving Duskblade, wielding a fractured ancestral sword that absorbs the essence of fallen Wardens to restore its lost techniques.
 
 ## Play
 
-- **Desktop:** open `index.html` in any modern browser, or play online at <https://ismailatilla.github.io/ashes-of-the-eclipse-blade/> (once Pages is enabled).
+- **Desktop:** open `index.html` in any modern browser, or play online at <https://ismailatilla.github.io/ashes-of-the-eclipse-blade/>.
 - **Mobile:** open the same file on your phone. Touch controls appear automatically; rotate to landscape for the largest view.
 
 No build step, no server required — it's one file.
@@ -15,41 +15,61 @@ No build step, no server required — it's one file.
 
 | Action | Keyboard | Touch |
 |---|---|---|
-| Move | `A` / `D` or `←` / `→` | ◀ ▶ buttons |
+| Move | `A` / `D` or `←` / `→` | ◀ ▶ buttons / analog joystick (tilt = speed) |
 | Jump | `Space` / `W` / `↑` | ▲ button |
 | Attack (3-hit combo) | `J` / `Z` | ⚔ button |
 | Dash *(unlock after Ch.1)* | `K` / `X` | ⇉ button |
+| Parry *(unlock after Ch.1)* | `H` / `Shift` | 🛡 button |
 | Crescent Slash *(unlock after Ch.2)* | hold `↑` + attack, or `L` / `C` | ⌃ button |
+| Pause & settings | `Esc` | ⏸ button (top-right) |
+| Fullscreen | `F` | ⛶ button (top-right) |
 | Mute | — | ♪ button (top-right) |
+
+## Combat
+
+- **3-hit combo** — every swing's lash follows your aim (joystick direction on touch); the third hit is a heavy finisher that detonates a **shockwave** *(after Ch.1)*.
+- **Mana** — combo hits 2 and 3 cost mana, which regenerates over time; an empty gauge blocks the chain. Parries refund mana, so aggressive defense feeds offense.
+- **Parry** — tap PARRY at the moment of impact to deflect blows and projectiles: no damage, +15 mana, and your next strike becomes a double-damage **Riposte**.
+- **Dusk Shrines** are checkpoints — full heal and mana, plus a lore whisper if hint banners are enabled.
 
 ## The Three Chapters
 
-1. **The Sunken Courtyard** — rain-slicked ruins, moonlight, Hollow Soldiers and Rotting Bats. Fundamentals: move, jump, 3-hit sword combo.
+1. **The Sunken Courtyard** — rain-slicked ruins, moonlight, Hollow Soldiers and Rotting Bats. Fundamentals: move, jump, 3-hit combo.
    - **Boss:** *Warden Vane, the Rusted Sentinel* (telegraphed overhead slams and lunges).
-   - **Unlocks on defeat:** **Shadow Dash** (invulnerable horizontal dash that crosses wide gaps and passes through projectiles/shields) + **Combo Finisher Shockwave**.
+   - **Unlocks on defeat:** **Shadow Dash** (invulnerable horizontal dash that crosses wide gaps and passes through projectiles/shields), **Combo Finisher Shockwave**, and **Parry**.
 2. **The Ashforge Foundry** — molten embers, iron catwalks, rising steam, Shielded Revenants and Fire Wisps. High ledges and lava chasms that demand the new dash.
    - **Boss:** *Ignis, the Forgemaster* (ground fire waves and aerial dives).
    - **Unlocks on defeat:** **Double Jump (Air Step)** & **Upward Crescent Slash** (vertical exploration and aerial juggles).
-3. **The Eclipse Spire** — shattered stained glass, violet eclipse skies, floating platforms, Elite Eclipse Knights. A vertical gauntlet combining double jump + mid-air dash.
+3. **The Eclipse Spire** — shattered stained glass, violet eclipse skies, floating platforms, and **Elite** enemies: violet-tinted veterans with 1.7× health, +15% speed and better drops, marked with a ★. A vertical gauntlet combining double jump + mid-air dash.
    - **Final Boss:** *Lord Malakor, Bearer of the Eclipse* — a multi-phase fight requiring every ability: dash through beams, jump shockwaves, strike airborne weak points.
-   - **Ending:** epilogue screen with completion stats (time, damage taken, max combo).
+   - **Ending:** epilogue screen with completion stats (time, damage taken, parries, max combo).
 
 ### Fairness & checkpoints
 - **No soft-locks:** every gap, ledge, and hazard is calibrated to the movement you've unlocked *so far* (Chapter 1 never requires the double jump, etc.).
 - **Dusk Shrines** act as checkpoints — glowing shrines before every boss room and midway through each chapter. Dying respawns you cleanly at the last shrine with full health.
 - **"Technique Restored"** banners explain each new input and reveal its touch button automatically.
+- **Pause anywhere:** `Esc` / ⏸ freezes the action, and the game auto-pauses when you switch tabs or lose window focus. **Settings** — sound volume, screen shake, hint banners — persist between sessions, as does your mute state.
 
 ## Technical notes
 
 - **Single file.** No frameworks, no assets, no network calls.
 - **Procedural pixel art.** Characters, bosses, tiles, and backgrounds are drawn programmatically onto offscreen `<canvas>` elements — distinct palettes and tilesets per chapter, with full animation states (idle, run, jump, double jump, dash with afterimage trail, 3-hit combo, up-slash, hurt, death).
-- **Game feel.** Hit-stop (freeze frames on heavy impacts), screen shake, floating damage numbers, and parallax backgrounds that shift by chapter.
-- **Web Audio.** All sound effects and chapter-specific ambient synth loops are generated procedurally via the Web Audio API and unlocked on first touch.
-- **Mobile-first.** `touch-action: none`, no pull-to-refresh, no pinch-zoom, no text selection. Auto-scales for portrait and landscape. Translucent, responsive multi-touch on-screen buttons with a full keyboard fallback.
+- **Game feel.** Hit-stop (freeze frames on heavy impacts), screen shake (toggleable), floating damage numbers, and parallax backgrounds that shift by chapter. Collision geometry is cached per level and particles are pooled with a hard cap, keeping the frame stable on mobile.
+- **Web Audio.** All sound effects and chapter-specific ambient synth loops are generated procedurally via the Web Audio API and unlocked on first touch; the mixer resyncs cleanly after pause/background interruptions.
+- **Mobile-first.** `touch-action: none`, no pull-to-refresh, no pinch-zoom, no text selection. Safe-area insets for notched devices, 44px+ touch targets, auto-scaling for portrait and landscape, and a full keyboard fallback.
 
 ## Story
 
 Delivered lightly and non-intrusively: brief atmospheric title cards and 1–2 line dialogue/lore banners at chapter starts, shrine discoveries, and boss intros — all tap-to-skip so the action stays fast.
+
+## What's new in v1.4.0
+
+- **Parry & Riposte** — a defensive timing technique unlocked after Chapter 1: deflect blows and projectiles, refund mana, empower your next strike.
+- **Pause menu + persistent settings** — volume slider, screen-shake toggle, hint/lore toggle; auto-pause on tab switch; settings and mute survive reloads.
+- **Elite enemies** — violet ★ veterans in Chapters 2–3 (more HP, faster, elite sentries fire 8-way, better drop rate).
+- **Performance** — cached collision geometry, capped particle pool.
+- **Mobile polish** — safe-area insets, 44px top-right buttons, joystick state reset on window blur.
+- **Fixes** — Revenant health tuned (26→22); the combo-finisher shockwave no longer stacks a burst of waves on a whiffed swing; respawn now fully clears summoned enemies.
 
 ## License
 
