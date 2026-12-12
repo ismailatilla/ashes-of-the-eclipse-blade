@@ -2041,17 +2041,20 @@ function drawWhipLash(p){
  var targetW=40;
  var scale=targetW/WHIP_FRAME_W;
  var dw=WHIP_FRAME_W*scale, dh=WHIP_FRAME_H*scale;
+ /* the lash visual follows the SWING AIM (p.atkAim — joystick direction, or the
+    facing when neutral), not the body facing: rotate the frame so +x points along
+    the aim and anchor the handle (frame left edge) exactly at the hand; for
+    leftward aims mirror vertically after rotating so the crack never appears
+    upside down. This matches the atkRect()/doUpHit() hitbox direction. */
+ var aim=(typeof p.atkAim==='number')?p.atkAim:(p.facing>0?0:Math.PI);
  ctx.save();
  ctx.globalAlpha=0.95*fade;
  ctx.imageSmoothingEnabled=false;
  var sx=col*WHIP_FRAME_W, sy=row*WHIP_FRAME_H;
- if(p.facing>0){
-  ctx.drawImage(WHIP_SHEET,sx,sy,WHIP_FRAME_W,WHIP_FRAME_H,hx-8,hy-dh/2,dw,dh);
- }else{
-  ctx.translate(hx+8+dw,hy-dh/2);
-  ctx.scale(-1,1);
-  ctx.drawImage(WHIP_SHEET,sx,sy,WHIP_FRAME_W,WHIP_FRAME_H,0,0,dw,dh);
- }
+ ctx.translate(hx,hy);
+ ctx.rotate(aim);
+ if(Math.cos(aim)<0)ctx.scale(1,-1);
+ ctx.drawImage(WHIP_SHEET,sx,sy,WHIP_FRAME_W,WHIP_FRAME_H,-8,-dh/2,dw,dh);
  ctx.restore();
 }
 
